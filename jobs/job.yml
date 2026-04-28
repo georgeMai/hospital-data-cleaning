@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    data_pipeline_job:
+      name: data-pipeline-job
+
+      tasks:
+        - task_key: bronze
+          spark_python_task:
+            python_file: src/pipelines/bronze_ingest.py
+
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          spark_python_task:
+            python_file: src/pipelines/silver_clean.py
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          spark_python_task:
+            python_file: src/pipelines/gold_aggregate.py
+
+      job_clusters:
+        - job_cluster_key: default_cluster
+          new_cluster:
+            spark_version: 13.3.x-scala2.12
+            node_type_id: Standard_DS3_v2
+            num_workers: 2
